@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knot VTO Prototype - Enhanced</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .phone-frame {
+            width: 375px;
+            height: 667px;
+            background: #000;
+            border-radius: 30px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .phone-notch {
+            width: 150px;
+            height: 25px;
+            background: #000;
+            border-radius: 0 0 15px 15px;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .container {
+            width: 100%;
+            height: 100%;
+            background: #FFFFFF;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 50px;
+            background: linear-gradient(90deg, #4A90E2 0%, #5BA0F2 100%);
+            color: white;
+            padding: 0 20px;
+            border-bottom: 1px solid #ddd;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 18px;
+            margin: 0;
+            font-weight: 700;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .back-btn:hover {
+            transform: scale(1.1);
+        }
+        .product-img {
+            width: 100%;
+            height: 300px;
+            background-image: url('https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=375&h=300&q=80'); /* High-quality product image */
+            background-size: cover;
+            position: relative;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(45deg, #4A90E2, #5BA0F2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .details {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .details h2 {
+            margin: 0;
+            font-weight: 700;
+            color: #333;
+        }
+        .details p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .btn {
+            background: linear-gradient(45deg, #4A90E2, #5BA0F2);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(74, 144, 226, 0.4);
+        }
+        .btn.secondary {
+            background: #F5F5F5;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .try-on-img {
+            width: 100%;
+            height: 300px;
+            background-image: url('https://images.unsplash.com/photo-1554151228-14d9def656e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=375&h=300&q=80'); /* Try-on image */
+            background-size: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .bars {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .bar span {
+            font-weight: 600;
+            color: #333;
+            min-width: 120px;
+        }
+        .bar div {
+            height: 20px;
+            background: linear-gradient(90deg, #4A90E2, #5BA0F2);
+            border-radius: 10px;
+            animation: fillBar 1.5s ease-out;
+        }
+        @keyframes fillBar {
+            from { width: 0%; }
+            to { width: var(--width); }
+        }
+        .bar1 { --width: 80%; }
+        .bar2 { --width: 72%; }
+        .bar3 { --width: 89%; }
+        .comparison {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+        .comp-img {
+            width: 48%;
+            height: 200px;
+            background-size: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .before {
+            background-image: url('https://images.unsplash.com/photo-1554151228-14d9def656e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=180&h=200&q=80');
+            filter: sepia(20%);
+        }
+        .after {
+            background-image: url('https://images.unsplash.com/photo-1554151228-14d9def656e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=180&h=200&q=80');
+        }
+        .chat {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px;
+            background: #F9F9F9;
+            border-radius: 10px;
+            overflow-y: auto;
+        }
+        .bubble {
+            padding: 12px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+            font-size: 14px;
+            line-height: 1.4;
+            animation: fadeInUp 0.5s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ai {
+            background: linear-gradient(45deg, #4A90E2, #5BA0F2);
+            color: white;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(74, 144, 226, 0.2);
+        }
+        .user {
+            background: #E0E0E0;
+            color: #333;
+            align-self: flex-end;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: #4A90E2;
+            display: none;
+        }
+        .loading.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="container">
+            <div class="loading" id="loading">Loading...</div>
+            <!-- Screen 1: Product Page -->
+            <div id="screen1" class="screen active">
+                <div class="header">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h1>Knot VTO</h1>
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="product-img">
+                    <div class="badge"><i class="fas fa-check-circle"></i> Reality Passport Verified: 92%</div>
+                </div>
+                <div class="details">
+                    <h2>Classic White T-Shirt</h2>
+                    <p>₹1,299</p>
+                    <p>Soft cotton blend. Perfect for everyday wear.</p>
+                </div>
+                <button class="btn" onclick="showScreen(2)"><i class="fas fa-tshirt"></i> Try This On Virtually</button>
+            </div>
+
+            <!-- Screen 2: Virtual Try-On -->
+            <div id="screen2" class="screen">
+                <div class="header">
+                    <button class="back-btn" onclick="showScreen(1)"><i class="fas fa-arrow-left"></i></button>
+                    <h1>Knot VTO</h1>
+                    <span></span>
+                </div>
+                <div class="try-on-img"></div>
+                <div class="bars">
+                    <div class="bar">
+                        <span>Lighting Accuracy</span>
+                        <div class="bar1"></div>
+                        <span>80%</span>
+                    </div>
+                    <div class="bar">
+                        <span>Fit Confidence</span>
+                        <div class="bar2"></div>
+                        <span>72%</span>
+                    </div>
+                    <div class="bar">
+                        <span>Texture Match</span>
+                        <div class="bar3"></div>
+                        <span>89%</span>
+                    </div>
+                </div>
+                <div>
+                    <p><i class="fas fa-brain"></i> Knot AI detects mild lighting mismatch. Calibrate?</p>
+                    <button class="btn" onclick="showScreen(3)">Adjust Lighting</button>
+                    <button class="btn secondary" onclick="showScreen(4)">Continue Anyway</button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Lighting Calibration -->
+            <div id="screen3" class="screen">
+                <div class="header">
+                    <button class="back-btn" onclick="showScreen(2)"><i class="fas fa-arrow-left"></i></button>
+                    <h1>Knot VTO</h1>
+                    <span></span>
+                </div>
+                <div class="comparison">
+                    <div>
+                        <p><i class="fas fa-sun"></i> Before Calibration</p>
+                        <div class="comp-img before"></div>
+                    </div>
+                    <div>
+                        <p><i class="fas fa-magic"></i> After LightMatch AI</p>
+                        <div class="comp-img after"></div>
+                    </div>
+                </div>
+                <div>
+                    <p>Colour rendering improved by 17%.</p>
+                    <button class="btn" onclick="showScreen(4)">Apply & Continue</button>
+                </div>
+            </div>
+
+            <!-- Screen 4: Knot.AI Feedback Chat -->
+            <div id="screen4" class="screen">
+                <div class="header">
+                    <button class="back-btn" onclick="showScreen(3)"><i class="fas fa-arrow-left"></i></button>
+                    <h1>Knot VTO</h1>
+                    <span></span>
+                </div>
+                <div class="chat">
+                    <div class="bubble ai"><i class="fas fa-robot"></i> Did your outfit look similar IRL? 🌸</div>
+                    <div class="bubble user">Pretty close! Maybe colour slightly off.</div>
+                    <div class="bubble ai"><i class="fas fa-lightbulb"></i> Got it! We’ll recalibrate for your next try-on. 💡</div>
+                </div>
+                <div>
+                    <p><i class="fas fa-gift"></i> You earned +10 KnotRewards for feedback!</p>
+                    <button class="btn" onclick="showScreen(1)">Back to Shop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenNumber) {
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+            setTimeout(() => {
+                const screens = document.querySelectorAll('.screen');
+                screens.forEach(screen => screen.classList.remove('active'));
+                document.getElementById('screen' + screenNumber).classList.add('active');
+                loading.classList.remove('active');
+            }, 500); // 0.5s loading for smooth transition
+        }
+    </script>
+</body>
+</html>
